@@ -10,3 +10,12 @@ uploads/*
 
 .DS_Store
 Thumbs.db
+
+node_modules/
+dist/
+coverage/
+.env.example.local
+# Local backup files
+server-json-backup.js
+server-pg.pre-cloudinary-backup.js
+server-pg.pre-hardening-backup.js

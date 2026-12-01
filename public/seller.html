@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DriveGH Seller Portal</title><link rel="stylesheet" href="/style.css"></head>
 <body>
 <header><div class="wrap nav">
@@ -22,7 +22,7 @@
   <div class="stats" id="stats"></div>
   <div class="panel"><h2>Post a car</h2>
     <form class="f" id="pf">
-      <div class="drop" id="drop">Tap to add photos (up to 6) or drop them here<input type="file" id="files" accept="image/*" multiple hidden></div><div class="thumbs" id="thumbs"></div>
+      <div class="drop" id="drop">Tap to add photos (up to 6) or drop them here<input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple hidden></div><div class="thumbs" id="thumbs"></div>
       <div class="f2"><input id="p_n" required placeholder="Make and model, e.g. Toyota Camry"><input id="p_y" type="number" required placeholder="Year"></div>
       <div class="f2"><input id="p_p" type="number" required placeholder="Price (GH₵)"><input id="p_k" type="number" required placeholder="Mileage (km)"></div>
       <div class="f2"><select id="p_l"><option>Accra</option><option>Kumasi</option><option>Takoradi</option><option>Tamale</option><option>Tema</option></select>
@@ -36,43 +36,4 @@
 </section>
 </main><div id="toast"></div>
 
-<script>
-const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=v=>'GH₵ '+Number(v).toLocaleString('en-GH'),ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
-let tok=localStorage.getItem('tok'),me=null,mode='login',photos=[],cars=[],inqs=[],es,t0;
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t0);t0=setTimeout(()=>t.classList.remove('on'),3500)};
-async function api(u,o={}){const r=await fetch(u,{...o,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:o.body&&JSON.stringify(o.body)});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong');return j}
-function setMode(m){mode=m;$('regF').hidden=m=='login';$('aBtn').textContent=m=='login'?'Log in':'Create seller account';$('tLogin').className='btn '+(m=='login'?'dark':'ghost');$('tReg').className='btn '+(m=='login'?'ghost':'dark');$('aerr').textContent=''}
-$('tLogin').onclick=()=>setMode('login');$('tReg').onclick=()=>setMode('reg');
-$('af').onsubmit=async e=>{e.preventDefault();try{
-  const j=await api('/api/seller/'+(mode=='login'?'login':'register'),{method:'POST',body:{email:$('a_e').value,password:$('a_w').value,name:$('a_n').value,business:$('a_b').value,phone:$('a_p').value}});
-  tok=j.token;me=j.user;localStorage.setItem('tok',tok);enter()}catch(x){$('aerr').textContent=x.message}};
-$('out').onclick=()=>{localStorage.removeItem('tok');tok=null;me=null;if(es)es.close();$('auth').hidden=false;$('dash').hidden=true;$('out').hidden=true;$('who').textContent=''};
-async function boot(){if(!tok)return;try{me=await api('/api/seller/me');enter()}catch{$('out').onclick()}}
-function enter(){$('auth').hidden=true;$('dash').hidden=false;$('out').hidden=false;$('who').textContent=me.business||me.name;refresh();
-  if(es)es.close();es=new EventSource('/api/events');es.onmessage=e=>{const d=JSON.parse(e.data);
-    if(d.type==='inquiry'&&d.sellerId===me.id){refresh();toast('New message from a buyer!');$('newInq').hidden=false}else if(d.type==='cars')refresh()}}
-async function refresh(){[cars,inqs]=await Promise.all([api('/api/seller/cars'),api('/api/seller/inquiries')]);draw()}
-function draw(){
-  $('stats').innerHTML=[['Listings',cars.length],['Available',cars.filter(c=>c.status=='available').length],['Views',cars.reduce((a,c)=>a+c.views,0)],['Messages',inqs.length]].map(([l,v])=>`<div class="stat"><b>${v}</b>${l}</div>`).join('');
-  $('inq').innerHTML=inqs.length?inqs.map(i=>`<div class="row">${i.avatar?`<img src="${esc(i.avatar)}" alt="" style="border-radius:50%;width:48px;height:48px">`:''}<div class="g"><b>${esc(i.name)}</b> · <a href="tel:${esc(i.phone)}">${esc(i.phone)}</a><div class="mute">${esc(i.carName)} · ${ago(i.createdAt)}</div>${i.bio?`<div class="mute">About the buyer: ${esc(i.bio)}</div>`:''}<div>${esc(i.message)||'<i class="mute">No message</i>'}</div></div></div>`).join(''):'<p class="mute">No messages yet. Logged-in buyers’ messages appear here live.</p>';
-  $('mine').innerHTML=cars.length?cars.map(c=>`<div class="row">${c.images[0]?`<img src="${esc(c.images[0])}" alt="">`:'<div class="th"></div>'}<div class="g"><b>${esc(c.name)} ${c.year}</b><div class="mute">${money(c.price)} · ${c.views} views · ${c.status}</div></div>
-    <button class="btn ghost sm" data-s="${c.id}" data-v="${c.status=='sold'?'available':'sold'}">${c.status=='sold'?'Relist':'Mark sold'}</button><button class="btn ghost sm" data-d="${c.id}">Delete</button></div>`).join(''):'<p class="mute">You haven’t posted a car yet.</p>';
-}
-document.addEventListener('click',async e=>{const t=e.target;try{
-  if(t.dataset.s){await api('/api/seller/cars/'+t.dataset.s,{method:'PATCH',body:{status:t.dataset.v}})}
-  if(t.dataset.d&&confirm('Delete this listing?')){await api('/api/seller/cars/'+t.dataset.d,{method:'DELETE'})}
-  if(t.dataset.rm){photos.splice(+t.dataset.rm,1);thumbs()}}catch(x){toast(x.message)}});
-function thumbs(){$('thumbs').innerHTML=photos.map((s,i)=>`<span><img src="${s}" alt=""><button type="button" data-rm="${i}">×</button></span>`).join('')}
-function addFiles(fl){[...fl].filter(f=>f.type.startsWith('image/')).slice(0,6-photos.length).forEach(f=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
-  const s=Math.min(1,1000/im.width),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  if(photos.length<6){photos.push(c.toDataURL('image/jpeg',.8));thumbs()}};im.src=r.result};r.readAsDataURL(f)})}
-$('drop').onclick=()=>$('files').click();$('files').onchange=function(){addFiles(this.files);this.value=''};
-$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};$('drop').ondragleave=()=>$('drop').classList.remove('over');
-$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');addFiles(e.dataTransfer.files)};
-$('pf').onsubmit=async e=>{e.preventDefault();$('perr').textContent='';try{
-  await api('/api/cars',{method:'POST',body:{name:$('p_n').value,year:$('p_y').value,price:$('p_p').value,km:$('p_k').value,loc:$('p_l').value,cond:$('p_c').value,type:$('p_t').value,trans:$('p_r').value,desc:$('p_d').value,images:photos}});
-  $('pf').reset();photos=[];thumbs();toast('Published! Buyers can see it now.');refresh()}catch(x){$('perr').textContent=x.message}};
-boot();
-</script></body></html>
+<script src="/seller.js" defer></script></body></html>

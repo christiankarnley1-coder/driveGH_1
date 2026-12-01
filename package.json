@@ -2,11 +2,19 @@
   "name": "drivegh-app",
   "version": "1.0.0",
   "description": "DriveGH: full-stack car marketplace with buyer and seller sides",
-  "main": "server.js",
-  "scripts": { "start": "node server.js" },
+  "main": "server-pg.js",
+  "scripts": {
+    "start": "node server-pg.js",
+    "db:schema": "node scripts/apply-schema.js"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
+    "cloudinary": "^2.11.0",
+    "dotenv": "^18.0.10",
     "express": "^4.19.2",
-    "jsonwebtoken": "^9.0.2"
+    "express-rate-limit": "^7.5.1",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.23.1"
   }
 }

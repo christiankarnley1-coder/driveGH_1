@@ -13,6 +13,14 @@ npm start
 
 Set `JWT_SECRET` in production: `JWT_SECRET=something-long npm start`
 
+### PostgreSQL schema
+
+Copy `.env.example` to `.env`, set `DATABASE_URL`, and apply the schema:
+
+```bash
+npm run db:schema
+```
+
 ## How it works
 - **Buyer side:** anyone can browse, search and filter. Buyers must sign up or log in to save cars, WhatsApp the seller or send a message. Each buyer has a profile with photo, phone and a short bio, saved cars and a list of messages they sent. Sellers see the buyer's name, photo and bio with each message.
 - **Seller side:** separate portal with registration and login (bcrypt passwords, JWT tokens). Sellers post cars with photos, mark them sold, delete them, and read buyer messages.

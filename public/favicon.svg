@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#111827"/>
+  <path d="M10 36 L16 23 Q18 19 23 19 H43 Q48 19 50 23 L56 36 V46 H10 Z" fill="#22C55E"/>
+  <path d="M19 33 L23 24 H41 L45 33 Z" fill="#111827"/>
+  <circle cx="21" cy="44" r="5" fill="#FFFFFF"/>
+  <circle cx="45" cy="44" r="5" fill="#FFFFFF"/>
+  <text x="32" y="58" text-anchor="middle" font-size="9" font-weight="bold" fill="#FFFFFF">GH</text>
+</svg>
