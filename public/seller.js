@@ -1,6 +1,6 @@
 
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=v=>'GH₵ '+Number(v).toLocaleString('en-GH'),ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const money=v=>'GHS '+Number(v).toLocaleString('en-GH'),ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 let tok=localStorage.getItem('tok'),me=null,mode='login',photos=[],cars=[],inqs=[],es,t0;
 let processingPhotos=false,publishing=false;
 const MAX_FILE_SIZE=10*1024*1024;
