@@ -23,7 +23,15 @@ const UP = path.join(__dirname, "uploads");
 fs.mkdirSync(UP, { recursive: true });
 
 // Security headers
-app.use(helmet());
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        imgSrc: ["'self'", "data:", "https://res.cloudinary.com"],
+      },
+    },
+  })
+);
 
 // Request body handling
 app.use(express.json({ limit: "25mb" }));
