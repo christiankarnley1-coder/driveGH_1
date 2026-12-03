@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12613d">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>DriveGH | Administration</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="/admin.html">
+      Drive<b>GH</b>
+      <span class="mute">Administration</span>
+    </a>
+    <span class="sp"></span>
+    <span id="adminWho" class="mute"></span>
+    <button class="btn ghost sm" id="adminLogout" hidden>Log out</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ADMIN LOGIN -->
+  <section class="auth panel" id="adminAuth">
+    <h2>Administrator Login</h2>
+    <p class="mute">
+      Authorized DriveGH administrators only.
+      Access is monitored and recorded.
+    </p>
+
+    <form class="f" id="adminLoginForm">
+      <input type="email" id="adminEmail"
+        placeholder="Administrator email"
+        autocomplete="username" maxlength="254" required>
+
+      <input type="password" id="adminPassword"
+        placeholder="Password"
+        autocomplete="current-password" required>
+
+      <div class="err" id="adminLoginError" role="alert"></div>
+
+      <button class="btn dark" id="adminLoginButton" type="submit">
+        Sign in
+      </button>
+    </form>
+  </section>
+
+
+  <!-- ADMIN DASHBOARD -->
+  <section id="adminDashboard" hidden>
+
+    <div class="admin-heading">
+      <div>
+        <h1>Administration Dashboard</h1>
+        <p class="mute">
+          Manage vehicle listings, buyers and sellers.
+        </p>
+      </div>
+    </div>
+
+
+    <!-- VEHICLE STATISTICS -->
+    <div class="stats" id="adminStats">
+
+      <div class="stat"><b id="statTotal">—</b>Total listings</div>
+      <div class="stat"><b id="statPending">—</b>Pending review</div>
+      <div class="stat"><b id="statApproved">—</b>Approved</div>
+      <div class="stat"><b id="statRejected">—</b>Rejected</div>
+      <div class="stat"><b id="statRemoved">—</b>Removed</div>
+
+    </div>
+
+
+    <!-- VEHICLE MODERATION -->
+    <section class="panel">
+
+      <div class="admin-section-heading">
+        <div>
+          <h2>Vehicle Moderation</h2>
+          <p class="mute">Review submissions and manage publication status.</p>
+        </div>
+
+        <button class="btn ghost sm" id="refreshVehicles">Refresh</button>
+      </div>
+
+      <div class="admin-filters">
+        <label for="moderationFilter">Moderation status</label>
+
+        <select id="moderationFilter">
+          <option value="pending">Pending review</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+          <option value="removed">Removed</option>
+        </select>
+      </div>
+
+      <div id="vehicleQueue">
+        <p class="mute">Loading vehicle listings...</p>
+      </div>
+
+    </section>
+
+
+    <!-- VEHICLE INSPECTION -->
+    <section class="panel" id="vehicleInspection" hidden>
+
+      <div class="admin-section-heading">
+        <div>
+          <h2>Vehicle Inspection</h2>
+          <p class="mute">Review vehicle and seller information.</p>
+        </div>
+
+        <button class="btn ghost sm" id="closeInspection">Close</button>
+      </div>
+
+      <div id="vehicleDetails"></div>
+
+      <div id="moderationActions" hidden>
+        <div class="f">
+
+          <label for="moderationReason">Reason / moderation note</label>
+
+          <textarea id="moderationReason"
+            rows="3" maxlength="500"
+            placeholder="Enter the reason for your decision..."></textarea>
+
+          <div class="err" id="moderationError" role="alert"></div>
+
+          <div class="admin-action-buttons">
+            <button class="btn dark" id="approveVehicle">Approve vehicle</button>
+            <button class="btn ghost" id="rejectVehicle">Reject vehicle</button>
+            <button class="btn ghost" id="removeVehicle">Remove listing</button>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- BUYER AND SELLER MANAGEMENT -->
+    <section class="panel" id="userManagement">
+
+      <div class="admin-section-heading">
+        <div>
+          <h2>Buyer &amp; Seller Management</h2>
+          <p class="mute">
+            Search accounts, inspect user information and manage account access.
+          </p>
+        </div>
+
+        <button class="btn ghost sm" id="refreshUsers">
+          Refresh
+        </button>
+      </div>
+
+
+      <!-- ACCOUNT STATISTICS -->
+      <div class="stats" id="userStats">
+
+        <div class="stat">
+          <b id="userTotal">—</b>Total users
+        </div>
+
+        <div class="stat">
+          <b id="buyerTotal">—</b>Buyers
+        </div>
+
+        <div class="stat">
+          <b id="sellerTotal">—</b>Sellers
+        </div>
+
+        <div class="stat">
+          <b id="userSuspended">—</b>Suspended
+        </div>
+
+        <div class="stat">
+          <b id="userBanned">—</b>Banned
+        </div>
+
+      </div>
+
+
+      <!-- SEARCH AND FILTERS -->
+      <div class="admin-user-filters">
+
+        <div>
+          <label for="userTypeFilter">Account type</label>
+          <select id="userTypeFilter">
+            <option value="buyer">Buyers</option>
+            <option value="seller">Sellers</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="userStatusFilter">Account status</label>
+          <select id="userStatusFilter">
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+            <option value="banned">Banned</option>
+          </select>
+        </div>
+
+        <div class="admin-user-search">
+          <label for="userSearch">Search accounts</label>
+          <input
+            type="search"
+            id="userSearch"
+            maxlength="100"
+            placeholder="Name, email, phone or business..."
+          >
+        </div>
+
+        <button class="btn dark" id="searchUsers" type="button">
+          Search
+        </button>
+
+      </div>
+
+
+      <!-- ACCOUNT DIRECTORY -->
+      <div id="userQueue">
+        <p class="mute">Select an account type to load users.</p>
+      </div>
+
+    </section>
+
+
+    <!-- USER INSPECTION -->
+    <section class="panel" id="userInspection" hidden>
+
+      <div class="admin-section-heading">
+        <div>
+          <h2>Account Inspection</h2>
+          <p class="mute">Review account details and administrative history.</p>
+        </div>
+
+        <button class="btn ghost sm" id="closeUserInspection">
+          Close
+        </button>
+      </div>
+
+      <div id="userDetails"></div>
+
+
+      <!-- ACCOUNT MANAGEMENT ACTIONS -->
+      <div id="userActions" hidden>
+
+        <div class="f">
+
+          <label for="userActionReason">Administrative reason</label>
+
+          <textarea
+            id="userActionReason"
+            rows="3"
+            maxlength="500"
+            placeholder="Explain the reason for this account action..."
+          ></textarea>
+
+          <label for="suspensionExpiry">
+            Suspension expiry date and time
+          </label>
+
+          <input
+            type="datetime-local"
+            id="suspensionExpiry"
+          >
+
+          <div class="err" id="userActionError" role="alert"></div>
+
+          <div class="admin-action-buttons">
+
+            <button class="btn dark" id="suspendUser">
+              Suspend account
+            </button>
+
+            <button class="btn ghost" id="banUser">
+              Permanently ban
+            </button>
+
+            <button class="btn ghost" id="reinstateUser">
+              Reinstate account
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ACCOUNT AUDIT HISTORY -->
+      <div class="admin-history">
+
+        <h3>Administrative History</h3>
+
+        <div id="userAuditHistory">
+          <p class="mute">Account history will appear here.</p>
+        </div>
+
+      </div>
+
+    </section>
+
+  </section>
+
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="/admin.js" defer></script>
+
+</body>
+</html>

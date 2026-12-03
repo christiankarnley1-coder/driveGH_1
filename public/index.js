@@ -23,20 +23,195 @@ function authBox(msg,mode='login'){
 }
 function need(msg,fn){after=fn||null;authBox(msg)}
 function logout(silent){tok=null;me=null;favs=[];localStorage.removeItem('btok');showFav=false;nav();draw();if(!silent){close();toast('Logged out')}}
+
 async function profile(){
-  const my=await api('/api/buyer/inquiries').catch(()=>[]);photo=null;
-  show(`<h2 style="margin:0 0 10px">My profile</h2><form class="f" id="pf"><div style="display:flex;gap:14px;align-items:center"><span id="pav">${av(me,1)}</span>
-  <div><button type="button" class="btn ghost sm" id="chg">Change photo</button><input type="file" id="pfile" accept="image/*" hidden></div></div>
-  <input id="p_n" required value="${esc(me.name)}" placeholder="Full name"><input id="p_p" type="tel" value="${esc(me.phone)}" placeholder="Phone">
-  <textarea id="p_b" rows="3" maxlength="300" placeholder="Short bio: what kind of car are you looking for?">${esc(me.bio)}</textarea><div class="err" id="perr"></div>
-  <button class="btn dark">Save profile</button></form>
-  <h3 style="margin:18px 0 4px">My messages (${my.length})</h3>${my.length?my.map(i=>`<div class="msg"><b>${esc(i.carName)}</b><div class="mute">${esc(i.message)}</div></div>`).join(''):'<p class="mute">You have not messaged any sellers yet.</p>'}
-  <div style="display:flex;gap:10px;margin-top:14px"><button class="btn ghost" data-x="1" style="flex:1">Close</button><button class="btn ghost" data-out="1" style="flex:1">Log out</button></div>`);
-  $('chg').onclick=()=>$('pfile').click();
-  $('pfile').onchange=function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,400/im.width),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    photo=c.toDataURL('image/jpeg',.85);$('pav').innerHTML=`<img class="av lg" src="${photo}" alt="">`};im.src=r.result};r.readAsDataURL(f)};
-  $('pf').onsubmit=async e=>{e.preventDefault();try{me={...me,...await api('/api/buyer/me',{method:'PATCH',body:{name:$('p_n').value,phone:$('p_p').value,bio:$('p_b').value,avatar:photo}})};nav();close();toast('Profile saved')}catch(x){$('perr').textContent=x.message}};
+  photo=null;
+
+  let conversations=[];
+  let activeConversation=null;
+
+  async function loadInbox(){
+    conversations=await api('/api/buyer/conversations');
+    renderInbox();
+  }
+
+  function renderInbox(){
+    show(`<h2 style="margin:0 0 10px">My account</h2>
+      <form class="f" id="pf">
+        <div style="display:flex;gap:14px;align-items:center">
+          <span id="pav">${av(me,1)}</span>
+          <div>
+            <button type="button" class="btn ghost sm" id="chg">Change photo</button>
+            <input type="file" id="pfile" accept="image/*" hidden>
+          </div>
+        </div>
+        <input id="p_n" required value="${esc(me.name)}" placeholder="Full name">
+        <input id="p_p" type="tel" value="${esc(me.phone)}" placeholder="Phone">
+        <textarea id="p_b" rows="3" maxlength="300" placeholder="Short bio">${esc(me.bio)}</textarea>
+        <div class="err" id="perr"></div>
+        <button class="btn dark">Save profile</button>
+      </form>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:22px">
+        <h3 style="margin:0">Messages</h3>
+        <button type="button" class="btn ghost sm" id="refreshChats">Refresh</button>
+      </div>
+      <div id="buyerInbox" style="margin-top:10px">
+        ${conversations.length ? conversations.map(c=>`
+          <button type="button" class="buyer-chat-item" data-chat="${c.id}">
+            <span style="display:block;font-weight:700">${esc(c.contactName)}</span>
+            <span class="mute" style="display:block">${esc(c.carName)}</span>
+            <span class="mute" style="display:block;overflow-wrap:anywhere">${esc(c.latestMessage || 'Start a conversation')}</span>
+            ${c.unreadCount ? `<span class="chat-unread">${c.unreadCount} new</span>` : ''}
+          </button>
+        `).join('') : '<p class="mute">No conversations yet. Contact a seller from a car listing to start chatting.</p>'}
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <button class="btn ghost" data-x="1" style="flex:1">Close</button>
+        <button class="btn ghost" data-out="1" style="flex:1">Log out</button>
+      </div>`);
+
+    $('chg').onclick=()=>$('pfile').click();
+
+    $('pfile').onchange=function(){
+      const f=this.files[0];
+      if(!f)return;
+      const r=new FileReader();
+      r.onload=()=>{
+        const im=new Image();
+        im.onload=()=>{
+          const s=Math.min(1,400/im.width);
+          const c=document.createElement('canvas');
+          c.width=im.width*s;
+          c.height=im.height*s;
+          c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+          photo=c.toDataURL('image/jpeg',.85);
+          $('pav').innerHTML=`<img class="av lg" src="${photo}" alt="">`;
+        };
+        im.src=r.result;
+      };
+      r.readAsDataURL(f);
+    };
+
+    $('pf').onsubmit=async e=>{
+      e.preventDefault();
+      try{
+        me={...me,...await api('/api/buyer/me',{
+          method:'PATCH',
+          body:{
+            name:$('p_n').value,
+            phone:$('p_p').value,
+            bio:$('p_b').value,
+            avatar:photo
+          }
+        })};
+        nav();
+        toast('Profile saved');
+      }catch(x){
+        $('perr').textContent=x.message;
+      }
+    };
+
+    $('refreshChats').onclick=async()=>{
+      try{
+        $('refreshChats').disabled=true;
+        await loadInbox();
+      }catch(x){
+        toast(x.message);
+      }
+    };
+
+    document.querySelectorAll('[data-chat]').forEach(button=>{
+      button.onclick=()=>openBuyerChat(Number(button.dataset.chat));
+    });
+  }
+
+  async function openBuyerChat(id){
+    try{
+      activeConversation=id;
+      const data=await api(`/api/buyer/conversations/${id}/messages`);
+
+      const conversation=conversations.find(c=>c.id===id);
+      const contact=conversation?.contactName || 'Seller';
+
+      show(`<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <button type="button" class="btn ghost sm" id="backInbox">Back</button>
+          <div>
+            <b>${esc(contact)}</b>
+            <div class="mute">${esc(data.conversation.carName)}</div>
+          </div>
+        </div>
+
+        <div id="buyerChatMessages" class="chat-messages">
+          ${data.messages.map(m=>`
+            <div class="chat-message ${m.senderType==='buyer'?'chat-mine':'chat-theirs'}">
+              <div>${esc(m.body)}</div>
+              <small>${new Date(m.createdAt).toLocaleString()}</small>
+            </div>
+          `).join('')}
+        </div>
+
+        <form id="buyerChatForm" class="chat-compose">
+          <textarea id="buyerChatInput" maxlength="600" required rows="2" placeholder="Write your message..."></textarea>
+          <button class="btn dark" id="buyerSendBtn">Send</button>
+          <div class="err" id="buyerChatError"></div>
+        </form>`);
+
+      const messageBox=$('buyerChatMessages');
+      messageBox.scrollTop=messageBox.scrollHeight;
+
+      $('backInbox').onclick=async()=>{
+        activeConversation=null;
+        try{
+          await loadInbox();
+        }catch(x){
+          toast(x.message);
+        }
+      };
+
+      $('buyerChatForm').onsubmit=async e=>{
+        e.preventDefault();
+
+        const input=$('buyerChatInput');
+        const sendButton=$('buyerSendBtn');
+        const error=$('buyerChatError');
+        const message=input.value.trim();
+
+        if(!message)return;
+
+        sendButton.disabled=true;
+        error.textContent='';
+
+        try{
+          await api(`/api/buyer/conversations/${id}/messages`,{
+            method:'POST',
+            body:{message}
+          });
+
+          await openBuyerChat(id);
+        }catch(x){
+          error.textContent=x.message;
+          sendButton.disabled=false;
+        }
+      };
+
+    }catch(x){
+      toast(x.message);
+    }
+  }
+
+  try{
+    await loadInbox();
+  }catch(x){
+    show(`<h2>Messages unavailable</h2>
+      <p class="mute">${esc(x.message)}</p>
+      <button class="btn ghost" id="retryInbox">Try again</button>
+      <button class="btn ghost" data-x="1">Close</button>`);
+    $('retryInbox').onclick=profile;
+  }
 }
+
 // ----- cars -----
 $('chips').innerHTML=[['','All'],['Sedan','Sedans'],['SUV','SUVs'],['Pickup','Pickups'],['Bus','Buses']].map(([v,l],i)=>`<button class="chip${i?'':' on'}" data-t="${v}">${l}</button>`).join('');
 async function load(){const p=new URLSearchParams({q:$('q').value,loc:$('loc').value,max:$('max').value,cond:$('cond').value,type:cat,sort:$('sort').value});cars=await (await fetch('/api/cars?'+p)).json();draw()}
